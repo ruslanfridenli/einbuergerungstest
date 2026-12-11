@@ -22,20 +22,7 @@
   const savedProgress = document.querySelector("#saved-progress");
   const learningModule = document.querySelector("#learning-module");
   const learningLevel = document.querySelector("#learning-level");
-  const supportCopyStatus = document.querySelector("#support-copy-status");
   const progressKey = "einbuergerungstest-lernfortschritt-v1";
-
-  document.querySelectorAll(".copy-address").forEach((button) => {
-    button.addEventListener("click", async () => {
-      const address = document.querySelector(`#${button.dataset.copyTarget}`);
-      try {
-        await navigator.clipboard.writeText(address.textContent.trim());
-        supportCopyStatus.textContent = "Adresse kopiert.";
-      } catch {
-        supportCopyStatus.textContent = "Kopieren nicht möglich. Bitte markiere die Adresse und kopiere sie manuell.";
-      }
-    });
-  });
 
   const reflectionQuestions = [
     {
@@ -643,7 +630,7 @@
         "Nimm aus deinen Antworten nur mit, was sich für dich stimmig anfühlt.";
       document.querySelector("#result-step-label").textContent = "DEIN CHECK-IN";
       document.querySelector("#result-note").textContent =
-        "Selbstreflexion — keine psychologische Auswertung.";
+        "Selbstreflexion — freiwillig und ohne Bewertung.";
       document.querySelector("#review-panel").hidden = true;
       reviewVisible = false;
       showScreen(resultScreen);
