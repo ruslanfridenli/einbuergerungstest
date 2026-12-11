@@ -3,8 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="google-site-verification" content="3e4-wf30wUtv" />
-    <meta name="theme-color" content="#120d1f">
+    <meta name="google-site-verification" content="3e4-wf3OwUtvrR_qYbWu1hhvRInLNu-m3gDrTz6iD0c" />
+    <meta name="theme-color" content="#0B1120" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#F7F7F5" media="(prefers-color-scheme: light)">
     <meta name="description" content="Einbürgerungstest 300 fragen kostenlos üben: originalgetreue 33-fragen-prüfungssimulation mit timer, lernmodulen von a1 bis c1 und klaren erklärungen für den alltag in deutschland.">
     <link rel="canonical" href="https://ruslanfridenli.github.io/einbuergerungstest/">
     <meta property="og:title" content="Einbürgerungstest 300 Fragen kostenlos üben">
@@ -34,11 +35,15 @@
     </script>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <script src="questions.js" defer></script>
     <script src="app.js" defer></script>
   </head>
-  <body class="dark-theme">
+  <body>
+    <div class="noscript-banner" role="alert"><noscript>Bitte aktiviere JavaScript, um den Übungstest zu verwenden.</noscript></div>
     <header class="topbar">
       <a class="brand" href="#" aria-label="Einbürgerungstest Startseite">
         <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -54,7 +59,7 @@
       <section id="home-screen" class="home-screen">
         <div class="hero">
           <div class="hero-copy">
-            <div class="eyebrow"><span class="eyebrow-dot"></span> WISSEN. SPRACHE. DEIN TEMPO.</div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Wissen. Sprache. Dein Tempo.</div>
             <h1>Deutschland besser verstehen.<br><span>In deinem Tempo.</span></h1>
             <p class="hero-lede">Bereite dich mit klaren Lernschritten auf den Einbürgerungstest vor, verbessere dein Deutsch und finde verlässliche Anlaufstellen für deinen Alltag.</p>
             <div class="hero-facts">
@@ -65,12 +70,12 @@
           </div>
           <div class="hero-art" aria-hidden="true">
             <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-sun"></div>
-            <div class="art-card art-card-back"><span>WISSEN</span><b>+</b></div>
+            <div class="art-card art-card-back"><span>Wissen</span><b>+</b></div>
             <div class="art-card art-card-front">
-              <div class="art-card-top"><span class="mini-flag"><i></i><i></i><i></i></span><span>DEIN LERNMOMENT</span></div>
+              <div class="art-card-top"><span class="mini-flag"><i></i><i></i><i></i></span><span>Dein Lernmoment</span></div>
               <div class="art-check">✓</div><p>Schritt für Schritt<br><b>sicherer werden.</b></p>
               <div class="art-progress"><span></span></div>
-              <div class="art-card-bottom"><span>LERNLEVEL</span><b>A1 — C1</b></div>
+              <div class="art-card-bottom"><span>Lernlevel</span><b>A1 — C1</b></div>
             </div>
             <div class="art-note"><span>✦</span> Wissen wächst mit jedem Schritt.</div>
           </div>
@@ -78,30 +83,34 @@
 
         <section class="setup-card" aria-labelledby="setup-title">
           <div class="setup-heading">
-            <div><div class="step-label"><span>01</span> DEIN FORMAT</div><h2 id="setup-title" tabindex="-1">Was möchtest du heute machen?</h2></div>
-            <p>Wissen üben oder ohne Bewertung innehalten.</p>
+            <div><div class="step-label"><span>01</span> Dein Format</div><h2 id="setup-title" tabindex="-1">Was möchtest du heute machen?</h2></div>
+            <p>Wissen üben, auf die Prüfung vorbereiten oder Deutsch lernen.</p>
+          </div>
+          <div id="resume-banner" class="resume-banner" hidden>
+            <div class="resume-copy"><strong id="resume-title">Übung fortsetzen</strong><span id="resume-sub">Deine gespeicherte Sitzung wartet auf dich.</span></div>
+            <div class="resume-actions">
+              <button id="resume-button" class="button button-primary" type="button">Fortsetzen</button>
+              <button id="discard-session" class="text-button" type="button">Neu starten</button>
+            </div>
           </div>
           <div class="mode-options" role="group" aria-label="Übungsformat">
             <button class="mode-option selected" type="button" data-mode="all" aria-pressed="true">
-              <span class="mode-label">WISSEN</span><strong>Einbürgerung üben</strong><span>Alle Themen und Fragen</span>
+              <span class="mode-label">Wissen</span><strong>Einbürgerung üben</strong><span>Alle Themen und Fragen</span>
             </button>
             <button class="mode-option" type="button" data-mode="politics" aria-pressed="false">
-              <span class="mode-label">POLITIK</span><strong>Demokratie &amp; Rechte</strong><span>Staat, Wahlen und Grundgesetz</span>
+              <span class="mode-label">Politik</span><strong>Demokratie &amp; Rechte</strong><span>Staat, Wahlen und Grundgesetz</span>
             </button>
             <button class="mode-option" type="button" data-mode="history" aria-pressed="false">
-              <span class="mode-label">GESCHICHTE</span><strong>Geschichte &amp; Erinnerung</strong><span>Wendepunkte und Zeitgeschichte</span>
+              <span class="mode-label">Geschichte</span><strong>Geschichte &amp; Erinnerung</strong><span>Wendepunkte und Zeitgeschichte</span>
             </button>
             <button class="mode-option" type="button" data-mode="community" aria-pressed="false">
-              <span class="mode-label">ALLTAG</span><strong>Zusammenleben &amp; Alltag</strong><span>Gesellschaft und Bundesländer</span>
+              <span class="mode-label">Alltag</span><strong>Zusammenleben &amp; Alltag</strong><span>Gesellschaft und Bundesländer</span>
             </button>
             <button class="mode-option simulation-option" type="button" data-mode="simulation" aria-pressed="false">
-              <span class="mode-label">PRÜFUNGSSIMULATION</span><strong>33 Fragen · 60 Minuten</strong><span>Mit drei Fragen zu deinem Bundesland</span>
+              <span class="mode-label">Prüfungssimulation</span><strong>33 Fragen · 60 Minuten</strong><span>Mit drei Fragen zu deinem Bundesland</span>
             </button>
             <button class="mode-option" type="button" data-mode="learning" aria-pressed="false">
-              <span class="mode-label">DEUTSCH LERNEN</span><strong>Deutsch A1 bis C1</strong><span>Grammatik, Wortschatz und Alltag</span>
-            </button>
-            <button class="mode-option reflection-option" type="button" data-mode="reflection" aria-pressed="false">
-              <span class="mode-label">CHECK-IN</span><strong>Selbstreflexion</strong><span>Freiwillig, ohne Punktzahl</span>
+              <span class="mode-label">Deutsch lernen</span><strong>Deutsch A1 bis C1</strong><span>Grammatik, Wortschatz und Alltag</span>
             </button>
           </div>
           <div id="state-setup" class="state-setup" hidden>
@@ -142,11 +151,11 @@
         <section class="info-row" aria-label="So funktioniert es">
           <article class="info-item"><div class="info-icon icon-learn" aria-hidden="true">↗</div><div><h3>Lernen ohne Druck</h3><p>Beantworte die Fragen in deinem eigenen Rhythmus. Du kannst jederzeit zurückspringen.</p></div></article>
           <article class="info-item"><div class="info-icon icon-check" aria-hidden="true">✓</div><div><h3>Aus Fehlern lernen</h3><p>Sieh dir Erklärungen an und übe falsche oder offene Fragen noch einmal.</p></div></article>
-          <article class="info-item"><div class="info-icon icon-safe" aria-hidden="true">⌂</div><div><h3>Deine Daten bleiben bei dir</h3><p>Nur wenn du es einschaltest, speichert dein Browser einen Lernzähler — niemals deine Antworten.</p></div></article>
+          <article class="info-item"><div class="info-icon icon-safe" aria-hidden="true">⌂</div><div><h3>Deine Daten bleiben bei dir</h3><p>Eine laufende Übung wird nur lokal zwischengespeichert und nach dem Abschluss automatisch gelöscht — nichts wird übertragen.</p></div></article>
         </section>
 
         <section id="learning-section" class="learning-section" aria-labelledby="learning-title">
-          <div class="section-kicker">DEUTSCH FÜR DEN ALLTAG</div>
+          <div class="section-kicker">Deutsch für den Alltag</div>
           <div class="learning-heading">
             <div><h2 id="learning-title">Lernen, das dich weiterbringt.</h2><p>Wähle dein Niveau und übe mit Grammatik, wichtigen Wörtern und Situationen aus dem Leben in Deutschland.</p></div>
             <label class="level-picker" for="learning-level">Mein Niveau
@@ -161,7 +170,7 @@
         </section>
 
         <section class="official-section" aria-labelledby="official-title">
-          <div class="section-kicker">AMTLICHE INFORMATIONEN</div>
+          <div class="section-kicker">Amtliche Informationen</div>
           <div class="official-content">
             <div><h2 id="official-title">Gut vorbereitet. Gut informiert.</h2><p>Die Simulation folgt dem üblichen Format mit 33 Fragen, 60 Minuten und drei Länderfragen. Sie nutzt eigene Formulierungen und ersetzt keine Prüfung. Aktuelle amtliche Informationen und Materialien findest du beim Bundesamt für Migration und Flüchtlinge.</p></div>
             <a class="button button-secondary" href="https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Einbuergerung/einbuergerung-node.html" target="_blank" rel="noopener noreferrer">Zum BAMF <span aria-hidden="true">↗</span></a>
@@ -169,7 +178,7 @@
         </section>
 
         <section class="vhs-section" aria-labelledby="vhs-title">
-          <div class="section-kicker">DEIN NÄCHSTER SCHRITT</div>
+          <div class="section-kicker">Dein nächster Schritt</div>
           <div class="vhs-content">
             <div><h2 id="vhs-title">Möchtest du dich zum Test anmelden?</h2><p>Einbürgerungstests werden häufig bei Volkshochschulen und anderen zugelassenen Prüfstellen angeboten. Frage direkt bei deiner örtlichen VHS oder Prüfstelle nach Terminen, Anmeldung, Gebühr und freien Plätzen.</p></div>
             <div class="vhs-checklist">
@@ -186,24 +195,24 @@
         </section>
 
         <section class="faq-section" aria-labelledby="faq-title">
-          <div class="section-kicker">KLARE ANTWORTEN, OHNE KLEINGEDRUCKTES</div>
+          <div class="section-kicker">Klare Antworten, ohne Kleingedrucktes</div>
           <h2 id="faq-title">FAQ</h2>
-          <p class="faq-intro">Großbuchstaben für die Orientierung. Klare Worte für alles, was wichtig ist.</p>
+          <p class="faq-intro">Die wichtigsten Fragen kurz beantwortet.</p>
           <div class="faq-list">
             <details class="faq-item">
-              <summary><span class="faq-tag">AMTLICH?</span> Ist das ein offizieller Einbürgerungs- oder Politiktest?</summary>
+              <summary><span class="faq-tag">Amtlich?</span> Ist das ein offizieller Einbürgerungs- oder Politiktest?</summary>
               <p>Nein. Die Fragen hier sind unabhängig formuliertes Übungsmaterial. Die Website ist weder vom BAMF erstellt noch bestätigt und ersetzt keine Prüfung. Deine Antworten werden von der Anwendung nicht an Behörden übermittelt; dieses Übungsergebnis ist kein amtlicher Nachweis und ändert kein laufendes Verfahren. Aktuelle amtliche Informationen und Materialien findest du beim BAMF.</p>
             </details>
             <details class="faq-item">
-              <summary><span class="faq-tag">DEINE DATEN</span> Werden meine Antworten gespeichert oder weitergegeben?</summary>
-              <p>Die Anwendung sendet deine Antworten nicht an ein Konto oder eine App-Datenbank und speichert sie nicht dauerhaft. Beim Schließen oder Neuladen der Seite gehen sie verloren. Nur wenn du es einschaltest, speichert dein Browser einen Lernzähler ohne Antworttexte; du kannst ihn jederzeit löschen. Der Hosting-Anbieter kann technische Zugriffsdaten nach seinen eigenen Bedingungen verarbeiten; siehe auch dessen Datenschutzhinweise.</p>
+              <summary><span class="faq-tag">Deine Daten</span> Werden meine Antworten gespeichert oder weitergegeben?</summary>
+              <p>Die Anwendung sendet deine Antworten nicht an ein Konto oder eine App-Datenbank und gibt sie nicht an Dritte weiter. Eine laufende Übung wird nur lokal in deinem Browser zwischengespeichert, damit du sie nach einem Neuladen fortsetzen kannst; beim Abschluss oder Löschen des Fortschritts wird diese Sitzung automatisch entfernt. Zusätzlich speichert dein Browser nur dann einen Lernzähler ohne Antworttexte, wenn du das einschaltest. Der Hosting-Anbieter kann technische Zugriffsdaten nach seinen eigenen Bedingungen verarbeiten; siehe auch dessen Datenschutzhinweise.</p>
             </details>
             <details class="faq-item">
-              <summary><span class="faq-tag">RECHTLICHES</span> Ist die Nutzung legal und ersetzt sie Rechtsberatung?</summary>
-              <p>Die Seite ist als unabhängiges Bildungs- und Selbstreflexionsangebot für freiwillige Übungen gedacht. Sie erteilt keine Rechts-, Aufenthalts- oder Gesundheitsberatung; ihre Inhalte sind keine amtliche Entscheidung und geben keine pauschale Garantie für jeden Rechtsraum oder Einzelfall. Für verbindliche Auskünfte wende dich an zuständige Behörden oder qualifizierte Beratungsstellen.</p>
+              <summary><span class="faq-tag">Rechtliches</span> Ist die Nutzung legal und ersetzt sie Rechtsberatung?</summary>
+              <p>Die Seite ist als unabhängiges Bildungsangebot für freiwillige Übungen gedacht. Sie erteilt keine Rechts-, Aufenthalts- oder Gesundheitsberatung; ihre Inhalte sind keine amtliche Entscheidung und geben keine pauschale Garantie für jeden Rechtsraum oder Einzelfall. Für verbindliche Auskünfte wende dich an zuständige Behörden oder qualifizierte Beratungsstellen.</p>
             </details>
             <details class="faq-item">
-              <summary><span class="faq-tag">KONTAKT</span> Wie kann ich eine Rückmeldung senden?</summary>
+              <summary><span class="faq-tag">Kontakt</span> Wie kann ich eine Rückmeldung senden?</summary>
               <p>Schreib freiwillig an <a href="mailto:ruslanfridenli@proton.me">ruslanfridenli@proton.me</a>. Dein Mailprogramm öffnet eine leere Nachricht; Antworten aus den Übungen werden weder angehängt noch automatisch verschickt. Bitte sende keine sensiblen Gesundheits- oder persönlichen Daten.</p>
             </details>
           </div>
@@ -213,15 +222,15 @@
       <section id="quiz-screen" class="quiz-screen" hidden aria-labelledby="question-text">
         <div class="quiz-top">
           <button id="exit-button" class="text-button" type="button"><span aria-hidden="true">←</span> Beenden</button>
-          <div class="quiz-caption"><span class="mini-flag"><i></i><i></i><i></i></span> <span id="quiz-mode-label">ÜBUNG</span></div>
+          <div class="quiz-caption"><span class="mini-flag"><i></i><i></i><i></i></span> <span id="quiz-mode-label">Übung</span></div>
           <div id="simulation-timer" class="timer-pill" role="timer" aria-live="off" hidden><span aria-hidden="true">◷</span> <span id="timer-value">60:00</span></div>
-          <div id="quiz-count" class="quiz-count">FRAGE <strong>01</strong> / 10</div>
+          <div id="quiz-count" class="quiz-count">Frage <strong>01</strong> / 10</div>
         </div>
         <div class="progress-track" role="progressbar" aria-label="Testfortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-fill"></span></div>
         <div class="quiz-layout">
-          <aside class="quiz-aside"><span class="step-label"><span>02</span> DEIN FORMAT</span><h2>Frage für Frage.<br><em>In deinem Tempo.</em></h2><p id="quiz-instructions">Lies die Frage in Ruhe und wähle die Antwort, die du für richtig hältst.</p><div class="aside-tip"><span aria-hidden="true">✦</span><p><b>Gut zu wissen</b><br>Mit 1–4 wählst du eine Antwort, mit Enter gehst du weiter.</p></div></aside>
+          <aside class="quiz-aside"><span class="step-label"><span>02</span> Dein Format</span><h2>Frage für Frage.<br><em>In deinem Tempo.</em></h2><p id="quiz-instructions">Lies die Frage in Ruhe und wähle die Antwort, die du für richtig hältst.</p><div class="aside-tip"><span aria-hidden="true">✦</span><p><b>Gut zu wissen</b><br>Mit 1–4 wählst du eine Antwort, mit Enter gehst du weiter.</p></div></aside>
           <section class="question-card" aria-live="polite">
-            <div class="question-meta"><span id="question-category">POLITIK &amp; DEMOKRATIE</span><span id="answered-count">0 beantwortet</span></div>
+            <div class="question-meta"><span id="question-category">Politik &amp; Demokratie</span><span id="answered-count">0 beantwortet</span></div>
             <h1 id="question-text" tabindex="-1"></h1>
             <div id="answer-list" class="answer-list" role="group" aria-label="Antwortmöglichkeiten"></div>
             <div class="question-tools">
@@ -236,9 +245,9 @@
       </section>
 
       <section id="result-screen" class="result-screen" hidden aria-labelledby="result-title">
-        <div class="result-heading"><div class="step-label"><span>03</span> <span id="result-step-label">DEIN ERGEBNIS</span></div><h1 id="result-title" tabindex="-1">Du hast es geschafft.</h1><p id="result-heading-copy">Jede Frage war ein Schritt nach vorn. Schau dir an, wie du abgeschnitten hast.</p></div>
+        <div class="result-heading"><div class="step-label"><span>03</span> <span id="result-step-label">Dein Ergebnis</span></div><h1 id="result-title" tabindex="-1">Du hast es geschafft.</h1><p id="result-heading-copy">Jede Frage war ein Schritt nach vorn. Schau dir an, wie du abgeschnitten hast.</p></div>
         <div class="result-card">
-          <div id="score-panel" class="score-panel"><div class="score-ring"><div><strong id="score-percent">0%</strong><span>RICHTIG</span></div></div><p id="result-message">Weiter üben lohnt sich — du bist auf dem Weg.</p><p id="pass-status" class="pass-status" hidden></p></div>
+          <div id="score-panel" class="score-panel"><div class="score-ring"><div><strong id="score-percent">0%</strong><span>Richtig</span></div></div><p id="result-message">Weiter üben lohnt sich — du bist auf dem Weg.</p><p id="pass-status" class="pass-status" hidden></p></div>
           <div id="result-stats" class="result-stats">
             <div class="stat-row"><span><i class="stat-dot correct-dot"></i>Richtig beantwortet</span><strong id="correct-total">0</strong></div>
             <div class="stat-row"><span><i class="stat-dot wrong-dot"></i>Falsch beantwortet</span><strong id="wrong-total">0</strong></div>
@@ -246,19 +255,12 @@
             <div class="result-divider"></div><div class="stat-row total-row"><span>Fragen insgesamt</span><strong id="total-count">0</strong></div>
             <div class="result-actions"><button id="review-button" class="button button-secondary" type="button">Antworten ansehen</button><button id="retry-wrong-button" class="button button-secondary" type="button" hidden>Fehler &amp; offene Fragen üben</button><button id="print-errors-button" class="button button-secondary" type="button">Fehler drucken / als PDF</button><button id="retry-button" class="button button-primary" type="button">Neuen Test starten <span aria-hidden="true">→</span></button></div>
           </div>
-          <div id="reflection-result" class="reflection-result" hidden>
-            <div class="reflection-mark" aria-hidden="true">○</div>
-            <h2>Danke, dass du dir einen Moment genommen hast.</h2>
-            <p>Deine Antworten sind kein Testergebnis und werden nicht bewertet. Nimm daraus nur mit, was sich für dich stimmig anfühlt.</p>
-            <div class="result-actions"><button id="review-button-reflection" class="button button-secondary" type="button">Meine Antworten ansehen</button><button id="retry-button-reflection" class="button button-primary" type="button">Zur Startseite</button></div>
-          </div>
         </div>
-        <div id="review-panel" class="review-panel" hidden><div class="review-heading"><div class="step-label"><span>↳</span> DEINE ANTWORTEN</div><h2 id="review-title">Das hast du geantwortet</h2></div><div id="review-list" class="review-list"></div></div>
+        <div id="review-panel" class="review-panel" hidden><div class="review-heading"><div class="step-label"><span>↳</span> Deine Antworten</div><h2 id="review-title">Das hast du geantwortet</h2></div><div id="review-list" class="review-list"></div></div>
         <p id="result-note" class="catalogue-note result-note">Übungsergebnis — kein amtliches Prüfungsergebnis.</p>
       </section>
     </main>
     
     <footer class="footer"><span>Mit Ruhe lernen. Mit Zuversicht ankommen.</span><nav aria-label="Weitere Informationen"><a href="legal.html">Rechtliches</a><a href="mailto:ruslanfridenli@proton.me">Kontakt</a><a href="https://github.com/ruslanfridenli/einbuergerungstest">Quellcode ansehen</a></nav></footer>
-    <noscript><p class="noscript">Bitte aktiviere JavaScript, um den Übungstest zu verwenden.</p></noscript>
   </body>
 </html>

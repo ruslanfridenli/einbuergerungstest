@@ -23,38 +23,10 @@
   const learningModule = document.querySelector("#learning-module");
   const learningLevel = document.querySelector("#learning-level");
   const progressKey = "einbuergerungstest-lernfortschritt-v1";
-
-  const reflectionQuestions = [
-    {
-      category: "CHECK-IN",
-      question: "Wie fühlt sich dein Tempo gerade an?",
-      options: ["Eher ruhig", "Ziemlich voll", "Wechselnd", "Möchte ich überspringen"]
-    },
-    {
-      category: "CHECK-IN",
-      question: "Was würde dir für die nächste Stunde guttun?",
-      options: ["Eine kleine Pause", "Ein überschaubarer nächster Schritt", "Kontakt zu jemandem", "Das weiß ich gerade nicht"]
-    },
-    {
-      category: "CHECK-IN",
-      question: "Wie leicht fällt es dir heute, deine eigenen Bedürfnisse wahrzunehmen?",
-      options: ["Eher leicht", "Mit etwas Ruhe", "Gerade schwierig", "Möchte ich überspringen"]
-    },
-    {
-      category: "CHECK-IN",
-      question: "Welche Art von Unterstützung wäre im Moment passend?",
-      options: ["Ruhe und Zeit", "Ein Gespräch", "Praktische Hilfe", "Im Moment keine bestimmte"]
-    },
-    {
-      category: "CHECK-IN",
-      question: "Was möchtest du aus diesem Moment für dich mitnehmen?",
-      options: ["Einen Gedanken", "Einen nächsten kleinen Schritt", "Die Erlaubnis, später weiterzudenken", "Nichts Bestimmtes"]
-    }
-  ];
+  const sessionKey = "einbuergerungstest-session-v1";
 
   let selectedCount = 30;
   let selectedMode = "all";
-  let isReflection = false;
   let testQuestions = [];
   let answers = [];
   let currentIndex = 0;
@@ -220,6 +192,91 @@
     timerPanel.classList.toggle("timer-low", remainingSeconds <= 300);
   }
 
+  const resumeBanner = document.querySelector("#resume-banner");
+  const resumeTitle = document.querySelector("#resume-title");
+  const resumeSub = document.querySelector("#resume-sub");
+  let pendingSession = null;
+  let ttsVoices = [];
+  let ttsSpeaking = false;
+
+  function loadSession() {
+    try {
+      const session = JSON.parse(window.localStorage.getItem(sessionKey) || "null");
+      if (session && Array.isArray(session.questions) && session.questions.length
+        && Array.isArray(session.answers)) return session;
+    } catch { /* ignore */ }
+    return null;
+  }
+
+  function saveSession() {
+    if (!testQuestions.length) return;
+    try {
+      window.localStorage.setItem(sessionKey, JSON.stringify({
+        mode: selectedMode,
+        count: selectedCount,
+        state: stateSelect.value,
+        questions: testQuestions,
+        answers,
+        index: currentIndex,
+        timerDeadline: isSimulation && timerDeadline ? timerDeadline : null
+      }));
+    } catch { /* storage may be unavailable */ }
+  }
+
+  function clearSession() {
+    try { window.localStorage.removeItem(sessionKey); } catch { /* ignore */ }
+  }
+
+  function applyQuizChrome() {
+    timerPanel.hidden = !isSimulation;
+    document.querySelector("#quiz-mode-label").textContent = isSimulation
+      ? "Prüfungssimulation"
+      : "Wissensübung";
+    document.querySelector("#quiz-instructions").textContent = isSimulation
+      ? "Du hast 60 Minuten für 33 Fragen. Die Auswertung zeigt das Simulationsergebnis erst am Ende."
+      : "Lies die Frage in Ruhe und wähle die Antwort, die du für richtig hältst.";
+    document.querySelector(".quiz-aside h2").innerHTML = isSimulation
+      ? "Dein Wissen.<br><em>Im Prüfungsformat.</em>"
+      : "Frage für Frage.<br><em>In deinem Tempo.</em>";
+  }
+
+  function resumeSession(session) {
+    pendingSession = null;
+    resumeBanner.hidden = true;
+    selectedMode = session.mode || "all";
+    selectedCount = Number(session.count) || 30;
+    stateSelect.value = session.state || "";
+    isSimulation = Boolean(session.timerDeadline) || session.mode === "simulation";
+    testQuestions = session.questions;
+    answers = session.answers.slice(0, testQuestions.length);
+    while (answers.length < testQuestions.length) answers.push(null);
+    currentIndex = Math.min(Math.max(0, Number(session.index) || 0), testQuestions.length - 1);
+    reviewVisible = false;
+    modeButtons.forEach((option) => {
+      const selected = option.dataset.mode === selectedMode;
+      option.classList.toggle("selected", selected);
+      option.setAttribute("aria-pressed", String(selected));
+    });
+    updateCountOptions();
+    applyQuizChrome();
+    renderQuestion();
+    showScreen(quizScreen);
+    if (isSimulation) {
+      const deadline = Number(session.timerDeadline) || Date.now() + 60 * 60 * 1000;
+      remainingSeconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      timerDeadline = deadline;
+      renderTimer();
+      if (remainingSeconds <= 0) { showResults(); return; }
+      stopTimer();
+      timerInterval = window.setInterval(() => {
+        remainingSeconds = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
+        renderTimer();
+        if (remainingSeconds <= 0) { stopTimer(); showResults(); }
+      }, 1000);
+    }
+    questionText.focus({ preventScroll: true });
+  }
+
   function startTimer() {
     stopTimer();
     timerDeadline = Date.now() + 60 * 60 * 1000;
@@ -241,9 +298,20 @@
       feedbackTarget.textContent = "Vorlesen wird von diesem Browser leider nicht unterstützt.";
       return;
     }
+    if (ttsSpeaking) {
+      window.speechSynthesis.cancel();
+      return;
+    }
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "de-DE";
+    utterance.rate = 0.95;
+    const voice = ttsVoices.find((item) => item.lang === "de-DE")
+      || ttsVoices.find((item) => item.lang && item.lang.startsWith("de"));
+    if (voice) utterance.voice = voice;
+    ttsSpeaking = true;
+    utterance.onend = () => { ttsSpeaking = false; };
+    utterance.onerror = () => { ttsSpeaking = false; };
     window.speechSynthesis.speak(utterance);
   }
 
@@ -426,7 +494,7 @@
   }
 
   function updateCountOptions() {
-    if (["reflection", "simulation", "learning"].includes(selectedMode)) return;
+    if (["simulation", "learning"].includes(selectedMode)) return;
     const availableCount = getModeQuestions(selectedMode).length;
     countButtons.forEach((button) => {
       const count = Number(button.dataset.count);
@@ -459,7 +527,6 @@
       window.alert("Der Fragenkatalog konnte nicht geladen werden. Bitte lade die Seite neu.");
       return;
     }
-    isReflection = selectedMode === "reflection";
     isSimulation = selectedMode === "simulation";
     if (isSimulation && !states[stateSelect.value]) {
       setProgressStatus("Bitte wähle zuerst dein Bundesland für die drei passenden Übungsfragen aus.");
@@ -471,9 +538,7 @@
       options: shuffle(question.options),
       explanation: getQuestionExplanation(question)
     });
-    if (isReflection) {
-      testQuestions = reflectionQuestions.map((question) => ({ ...question }));
-    } else if (isSimulation) {
+    if (isSimulation) {
       const generalQuestions = window.questionBank.filter((question) =>
         !(question.category === "Geografie & Bundesländer" && /hauptstadt|landeshauptstadt/i.test(question.question))
       );
@@ -489,25 +554,11 @@
     answers = Array(testQuestions.length).fill(null);
     currentIndex = 0;
     reviewVisible = false;
-    timerPanel.hidden = !isSimulation;
-    document.querySelector("#quiz-mode-label").textContent = isReflection
-      ? "SELBSTREFLEXION"
-      : isSimulation
-        ? "PRÜFUNGSSIMULATION"
-        : "WISSENSÜBUNG";
-    document.querySelector("#quiz-instructions").textContent = isReflection
-      ? "Es gibt keine richtigen Antworten. Du kannst jede Frage überspringen oder deine Auswahl ändern."
-      : isSimulation
-        ? "Du hast 60 Minuten für 33 Fragen. Die Auswertung zeigt das Simulationsergebnis erst am Ende."
-        : "Lies die Frage in Ruhe und wähle die Antwort, die du für richtig hältst.";
-    document.querySelector(".quiz-aside h2").innerHTML = isReflection
-      ? "Kurz innehalten.<br><em>Ohne Bewertung.</em>"
-      : isSimulation
-        ? "Dein Wissen.<br><em>Im Prüfungsformat.</em>"
-        : "Frage für Frage.<br><em>In deinem Tempo.</em>";
+    applyQuizChrome();
     renderQuestion();
     showScreen(quizScreen);
     if (isSimulation) startTimer();
+    saveSession();
     questionText.focus({ preventScroll: true });
   }
 
@@ -517,7 +568,6 @@
     );
     if (!missedQuestions.length) return;
     isSimulation = false;
-    isReflection = false;
     testQuestions = missedQuestions.map((question) => ({
       ...question,
       options: shuffle(question.options)
@@ -537,11 +587,15 @@
   }
 
   function renderQuestion() {
+    const card = document.querySelector(".question-card");
+    card.classList.remove("animating");
+    void card.offsetWidth;
+    card.classList.add("animating");
     const question = testQuestions[currentIndex];
     const selected = answers[currentIndex];
     const letters = ["A", "B", "C", "D"];
 
-    questionCategory.textContent = question.category.toLocaleUpperCase("de");
+    questionCategory.textContent = question.category;
     questionText.textContent = question.question;
     const tooltipTerm = Object.keys(plainTerms).find((term) => question.question.includes(term));
     questionText.title = tooltipTerm ? `${tooltipTerm}: ${plainTerms[tooltipTerm]}` : "";
@@ -550,14 +604,14 @@
       `Frage ${currentIndex + 1} von ${testQuestions.length}`
     );
     document.querySelector("#quiz-count").innerHTML =
-      `FRAGE <strong>${String(currentIndex + 1).padStart(2, "0")}</strong> / ${testQuestions.length}`;
+      `Frage <strong>${String(currentIndex + 1).padStart(2, "0")}</strong> / ${testQuestions.length}`;
     document.querySelector("#answered-count").textContent =
       `${answers.filter((answer) => answer !== null).length} beantwortet`;
     document.querySelector("#previous-button").disabled = currentIndex === 0;
     document.querySelector("#previous-button").style.opacity = currentIndex === 0 ? ".45" : "1";
     document.querySelector("#next-button").innerHTML =
       currentIndex === testQuestions.length - 1
-        ? `${isReflection ? "Check-in beenden" : "Test auswerten"} <span aria-hidden="true">✓</span>`
+        ? "Test auswerten <span aria-hidden=\"true\">✓</span>"
         : "Nächste Frage <span aria-hidden=\"true\">→</span>";
     document.querySelector("#progress-fill").style.width =
       `${((currentIndex + 1) / testQuestions.length) * 100}%`;
@@ -573,7 +627,7 @@
       const label = document.createElement("span");
       button.type = "button";
       const selectedCorrect = selected !== null && selected === question.correct;
-      const isFeedbackVisible = !isSimulation && !isReflection && selected !== null;
+      const isFeedbackVisible = !isSimulation && selected !== null;
       button.className = `answer-option${selected === option ? " selected" : ""}${isFeedbackVisible && option === question.correct ? " is-correct" : ""}${isFeedbackVisible && selected === option && !selectedCorrect ? " is-wrong" : ""}`;
       button.setAttribute("aria-pressed", String(selected === option));
       letter.className = "answer-letter";
@@ -582,13 +636,14 @@
       button.append(letter, label);
       button.addEventListener("click", () => {
         answers[currentIndex] = option;
+        saveSession();
         renderQuestion();
       });
       answerList.append(button);
     });
     questionFeedback.hidden = true;
     questionFeedback.className = "question-feedback";
-    if (!isReflection && selected !== null && !isSimulation) {
+    if (selected !== null && !isSimulation) {
       const isCorrect = selected === question.correct;
       questionFeedback.hidden = false;
       questionFeedback.classList.add(isCorrect ? "feedback-correct" : "feedback-wrong");
@@ -610,6 +665,7 @@
       dot.setAttribute("aria-label", `Zu Frage ${index + 1}${answers[index] !== null ? ", beantwortet" : ""}`);
       dot.addEventListener("click", () => {
         currentIndex = index;
+        saveSession();
         renderQuestion();
         questionText.focus({ preventScroll: true });
       });
@@ -621,26 +677,10 @@
     stopTimer();
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     timerPanel.hidden = true;
-    if (isReflection) {
-      document.querySelector("#score-panel").hidden = true;
-      document.querySelector("#result-stats").hidden = true;
-      document.querySelector("#reflection-result").hidden = false;
-      document.querySelector("#result-title").textContent = "Danke, dass du innegehalten hast.";
-      document.querySelector("#result-heading-copy").textContent =
-        "Nimm aus deinen Antworten nur mit, was sich für dich stimmig anfühlt.";
-      document.querySelector("#result-step-label").textContent = "DEIN CHECK-IN";
-      document.querySelector("#result-note").textContent =
-        "Selbstreflexion — freiwillig und ohne Bewertung.";
-      document.querySelector("#review-panel").hidden = true;
-      reviewVisible = false;
-      showScreen(resultScreen);
-      return;
-    }
-
+    clearSession();
     document.querySelector("#score-panel").hidden = false;
     document.querySelector("#result-stats").hidden = false;
-    document.querySelector("#reflection-result").hidden = true;
-    document.querySelector("#result-step-label").textContent = "DEIN ERGEBNIS";
+    document.querySelector("#result-step-label").textContent = "Dein Ergebnis";
     const correct = testQuestions.reduce(
       (total, question, index) => total + Number(answers[index] === question.correct),
       0
@@ -653,7 +693,22 @@
     const skipped = answers.filter((answer) => answer === null).length;
     const percent = Math.round((correct / testQuestions.length) * 100);
 
-    document.querySelector("#score-percent").textContent = `${percent}%`;
+    const scoreElement = document.querySelector("#score-percent");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) {
+      scoreElement.textContent = `${percent}%`;
+    } else {
+      const duration = 700;
+      const start = performance.now();
+      const tick = (now) => {
+        const progress = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        scoreElement.textContent = `${Math.round(percent * eased)}%`;
+        if (progress < 1) requestAnimationFrame(tick);
+        else scoreElement.textContent = `${percent}%`;
+      };
+      requestAnimationFrame(tick);
+    }
     document.querySelector("#correct-total").textContent = String(correct);
     document.querySelector("#wrong-total").textContent = String(wrong);
     document.querySelector("#skipped-total").textContent = String(skipped);
@@ -719,16 +774,12 @@
       number.textContent = String(index + 1).padStart(2, "0");
       heading.append(number, document.createTextNode(question.question));
       chosen.textContent = answers[index] === null ? "Nicht beantwortet" : `Deine Antwort: ${answers[index]}`;
-      chosen.className = isReflection || isCorrect ? "review-correct" : "review-wrong";
-      if (!isReflection) {
-        correct.textContent = `Richtige Antwort: ${question.correct}`;
-        correct.className = "review-correct";
-        explanation.textContent = `Einfach erklärt: ${question.explanation || getQuestionExplanation(question)}`;
-        explanation.className = "review-explanation";
-        item.append(heading, chosen, correct, explanation);
-      } else {
-        item.append(heading, chosen);
-      }
+      chosen.className = isCorrect ? "review-correct" : "review-wrong";
+      correct.textContent = `Richtige Antwort: ${question.correct}`;
+      correct.className = "review-correct";
+      explanation.textContent = `Einfach erklärt: ${question.explanation || getQuestionExplanation(question)}`;
+      explanation.className = "review-explanation";
+      item.append(heading, chosen, correct, explanation);
       reviewList.append(item);
     });
     document.querySelector("#review-title").textContent = printErrorsOnly
@@ -756,11 +807,9 @@
         option.classList.toggle("selected", selected);
         option.setAttribute("aria-pressed", String(selected));
       });
-      knowledgeSetup.hidden = ["reflection", "simulation", "learning"].includes(selectedMode);
+      knowledgeSetup.hidden = ["simulation", "learning"].includes(selectedMode);
       stateSetup.hidden = selectedMode !== "simulation";
-      const startLabel = selectedMode === "reflection"
-        ? "Check-in starten"
-        : selectedMode === "simulation"
+      const startLabel = selectedMode === "simulation"
           ? "Simulation starten"
           : selectedMode === "learning"
             ? "Zum Lernbereich"
@@ -774,11 +823,24 @@
   document.querySelector("#start-button").addEventListener("click", startTest);
   document.querySelector("#theme-toggle").addEventListener("click", (event) => {
     const dark = document.body.classList.toggle("dark-theme");
+    try { window.localStorage.setItem("einbuergerungstest-theme", dark ? "dark" : "light"); } catch { /* ignore */ }
     const label = dark ? "Helles Design einschalten" : "Dunkles Design einschalten";
     event.currentTarget.setAttribute("aria-label", label);
     event.currentTarget.title = label;
-    document.querySelector('meta[name="theme-color"]').content = dark ? "#120d1f" : "#f7f3fc";
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#0B1120" : "#F7F7F5");
   });
+
+  try {
+    const savedTheme = window.localStorage.getItem("einbuergerungstest-theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    if (savedTheme ? savedTheme === "dark" : prefersDark) {
+      document.body.classList.add("dark-theme");
+      const toggle = document.querySelector("#theme-toggle");
+      toggle.setAttribute("aria-label", "Helles Design einschalten");
+      toggle.title = "Helles Design einschalten";
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0B1120");
+    }
+  } catch { /* ignore */ }
   learningLevel.addEventListener("change", renderLearningModule);
   progressToggle.addEventListener("change", () => {
     if (progressToggle.checked) {
@@ -800,7 +862,23 @@
   });
   document.querySelector("#speak-question").addEventListener("click", () => {
     const question = testQuestions[currentIndex];
+    const button = document.querySelector("#speak-question");
+    if (ttsSpeaking) {
+      window.speechSynthesis.cancel();
+      button.classList.remove("speaking");
+      return;
+    }
+    button.classList.add("speaking");
+    const wasSpeaking = ttsSpeaking;
     speakText(`${question.question}. ${question.options.map((option, index) => `${index + 1}. ${option}`).join(". ")}`);
+    if (!wasSpeaking) {
+      const check = window.setInterval(() => {
+        if (!ttsSpeaking) {
+          window.clearInterval(check);
+          button.classList.remove("speaking");
+        }
+      }, 250);
+    }
   });
   document.querySelector("#retry-wrong-button").addEventListener("click", startWrongReview);
   document.querySelector("#print-errors-button").addEventListener("click", () => {
@@ -816,19 +894,16 @@
     document.querySelector("#review-panel").hidden = !reviewVisible;
   });
   document.querySelector("#retry-button").addEventListener("click", () => showScreen(homeScreen));
-  document.querySelector("#retry-button-reflection").addEventListener("click", () => {
-    answers = [];
-    testQuestions = [];
-    showScreen(homeScreen);
-  });
   document.querySelector("#exit-button").addEventListener("click", () => {
-    if (window.confirm("Möchtest du den Test wirklich beenden? Dein aktueller Fortschritt geht verloren.")) {
+    if (window.confirm("Möchtest du den Test wirklich beenden? Dein gespeicherter Fortschritt wird verworfen.")) {
+      clearSession();
       showScreen(homeScreen);
     }
   });
   document.querySelector("#previous-button").addEventListener("click", () => {
     if (currentIndex > 0) {
       currentIndex -= 1;
+      saveSession();
       renderQuestion();
       questionText.focus({ preventScroll: true });
     }
@@ -836,6 +911,7 @@
   document.querySelector("#next-button").addEventListener("click", () => {
     if (currentIndex < testQuestions.length - 1) {
       currentIndex += 1;
+      saveSession();
       renderQuestion();
       questionText.focus({ preventScroll: true });
     } else {
@@ -851,15 +927,6 @@
     event.currentTarget.textContent = reviewVisible ? "Antworten ausblenden" : "Antworten ansehen";
     if (reviewVisible) panel.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
   });
-  document.querySelector("#review-button-reflection").addEventListener("click", (event) => {
-    const panel = document.querySelector("#review-panel");
-    reviewVisible = !reviewVisible;
-    if (reviewVisible) renderReview();
-    panel.hidden = !reviewVisible;
-    event.currentTarget.textContent = reviewVisible ? "Antworten ausblenden" : "Meine Antworten ansehen";
-    if (reviewVisible) panel.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
-  });
-
   window.addEventListener("keydown", (event) => {
     if (quizScreen.hidden || event.altKey || event.ctrlKey || event.metaKey) return;
     const activeElement = document.activeElement;
@@ -872,10 +939,50 @@
       }
       return;
     }
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      document.querySelector("#previous-button").click();
+      return;
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      document.querySelector("#next-button").click();
+      return;
+    }
     if (event.key === "Enter" && !activeElement.closest("button, a")) {
       event.preventDefault();
       document.querySelector("#next-button").click();
     }
+  });
+
+  if ("speechSynthesis" in window) {
+    const speakButton = document.querySelector("#speak-question");
+    ttsVoices = window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = () => {
+      ttsVoices = window.speechSynthesis.getVoices();
+    };
+    if (!ttsVoices.some((voice) => voice.lang && voice.lang.startsWith("de"))) {
+      speakButton.disabled = true;
+      speakButton.title = "Keine deutsche Stimme verfügbar";
+    }
+  } else {
+    document.querySelector("#speak-question").hidden = true;
+  }
+
+  pendingSession = loadSession();
+  if (pendingSession) {
+    const answered = pendingSession.answers.filter((answer) => answer !== null).length;
+    resumeTitle.textContent = `Übung fortsetzen (Frage ${Math.min(pendingSession.index + 1, pendingSession.questions.length)} von ${pendingSession.questions.length})`;
+    resumeSub.textContent = `${answered} von ${pendingSession.questions.length} Fragen beantwortet — deine Sitzung wurde lokal gespeichert.`;
+    resumeBanner.hidden = false;
+  }
+  document.querySelector("#resume-button").addEventListener("click", () => {
+    if (pendingSession) resumeSession(pendingSession);
+  });
+  document.querySelector("#discard-session").addEventListener("click", () => {
+    clearSession();
+    pendingSession = null;
+    resumeBanner.hidden = true;
   });
 
   renderLearningModule();
